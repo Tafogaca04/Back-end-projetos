@@ -1,0 +1,37 @@
+package com.autopecas.controller;
+
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+@RestController
+@RequestMapping("/users")
+public class LoginController {
+
+    @Autowired
+    private LoginService loginService;
+
+    // Rota: POST /users/auth
+    @PostMapping("/auth")
+    public ResponseEntity<Login> authenticate(@RequestBody Login loginDetails) {
+        Login authenticatedUser = loginService.authenticate(loginDetails.getUsername(), loginDetails.getPassword());
+
+        if (authenticatedUser != null) {
+            // Retorna 200 OK com os dados do usuário (sem a senha)
+            authenticatedUser.setPassword(null); // Nunca retorne a senha para o front-end
+            return ResponseEntity.ok(authenticatedUser);
+        }
+        // Retorna 401 Unauthorized se as credenciais estiverem incorretas
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+    }
+
+    // Rota: POST /users/register
+    @PostMapping("/register")
+    public Login registerUser(@RequestBody Login login) {
+        return loginService.saveUser(login);
+    }
+    // ... outros endpoints
+}
+

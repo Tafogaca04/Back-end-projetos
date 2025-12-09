@@ -1,0 +1,5 @@
+package com.portalcidadao.config;
+
+public class CorsConfig {
+
+}
